@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/rbac_manager?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=UTC
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Redis 配置
+  redis:
+    host: localhost
+    port: 6379
+    password: 
+    database: 0
+
+  # Spring Security 配置
+  security:
+    user:
+      name: admin
+      password: admin
+
+# MyBatis 配置
+mybatis:
+  # Mapper 扫描路径
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包路径
+  type-aliases-package: com.rbacmanager.model
+  # 驼峰命名转换
+  configuration:
+    map-underscore-to-camel-case: true
+
+# JWT 配置
+jwt:
+  # JWT 密钥
+  secret: your-secret-key-change-me-in-production
+  # Token 过期时间（毫秒）
+  expiration: 3600000
+  # Token 前缀
+  prefix: Bearer 
+  # 认证头名称
+  header: Authorization
+
+# 文件存储配置
+file:
+  # 文件上传目录
+  upload-dir: ./uploads

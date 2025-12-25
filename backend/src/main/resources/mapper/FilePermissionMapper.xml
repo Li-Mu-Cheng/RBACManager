@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.rbacmanager.mapper.FilePermissionMapper">
+
+    <!-- 检查用户是否直接拥有文件权限 -->
+    <select id="checkUserFilePermission" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_file_permission fp
+        INNER JOIN sys_permission p ON fp.permission_id = p.id
+        WHERE fp.file_id = #{fileId}
+        AND fp.subject_type = 'USER'
+        AND fp.subject_id = #{userId}
+        AND p.perm_code = #{permCode}
+    </select>
+
+    <!-- 检查用户所属角色是否拥有文件权限 -->
+    <select id="checkRoleFilePermission" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_file_permission fp
+        INNER JOIN sys_permission p ON fp.permission_id = p.id
+        INNER JOIN sys_user_role ur ON fp.subject_id = ur.role_id
+        WHERE fp.file_id = #{fileId}
+        AND fp.subject_type = 'ROLE'
+        AND ur.user_id = #{userId}
+        AND p.perm_code = #{permCode}
+    </select>
+
+    <!-- 检查用户是否拥有文件权限（包括直接权限和角色权限） -->
+    <select id="checkFilePermission" resultType="int">
+        SELECT COUNT(*)
+        FROM (
+            -- 查询用户直接拥有的文件权限
+            SELECT 1
+            FROM sys_file_permission fp
+            INNER JOIN sys_permission p ON fp.permission_id = p.id
+            WHERE fp.file_id = #{fileId}
+            AND fp.subject_type = 'USER'
+            AND fp.subject_id = #{userId}
+            AND p.perm_code = #{permCode}
+            UNION
+            -- 查询用户所属角色拥有的文件权限
+            SELECT 1
+            FROM sys_file_permission fp
+            INNER JOIN sys_permission p ON fp.permission_id = p.id
+            INNER JOIN sys_user_role ur ON fp.subject_id = ur.role_id
+            WHERE fp.file_id = #{fileId}
+            AND fp.subject_type = 'ROLE'
+            AND ur.user_id = #{userId}
+            AND p.perm_code = #{permCode}
+        ) AS permission_check
+    </select>
+
+</mapper>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.rbacmanager.mapper.FileMapper">
+
+    <!-- 根据文件ID查询文件 -->
+    <select id="findById" parameterType="Long" resultType="com.rbacmanager.model.File">
+        SELECT id, file_name, file_path, file_type, file_size, owner_id, parent_id, create_time
+        FROM sys_file
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询用户的所有文件（支持按父文件夹ID筛选） -->
+    <select id="findFilesByOwnerId" resultType="com.rbacmanager.model.File">
+        SELECT id, file_name, file_path, file_type, file_size, owner_id, parent_id, create_time
+        FROM sys_file
+        WHERE owner_id = #{ownerId}
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="parentId == null">
+            AND parent_id IS NULL
+        </if>
+    </select>
+
+    <!-- 查询用户的所有文件夹 -->
+    <select id="findFoldersByOwnerId" resultType="com.rbacmanager.model.File">
+        SELECT id, file_name, file_path, file_type, file_size, owner_id, parent_id, create_time
+        FROM sys_file
+        WHERE owner_id = #{ownerId}
+        AND file_type = 'FOLDER'
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="parentId == null">
+            AND parent_id IS NULL
+        </if>
+    </select>
+
+    <!-- 插入文件/文件夹 -->
+    <insert id="insert" parameterType="com.rbacmanager.model.File" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_file (file_name, file_path, file_type, file_size, owner_id, parent_id, create_time)
+        VALUES (#{fileName}, #{filePath}, #{fileType}, #{fileSize}, #{ownerId}, #{parentId}, #{createTime})
+    </insert>
+
+    <!-- 更新文件/文件夹 -->
+    <update id="update" parameterType="com.rbacmanager.model.File">
+        UPDATE sys_file
+        SET
+            file_name = #{fileName},
+            file_path = #{filePath},
+            file_type = #{fileType},
+            file_size = #{fileSize},
+            owner_id = #{ownerId},
+            parent_id = #{parentId}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除文件/文件夹 -->
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM sys_file
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 统计文件数量 -->
+    <select id="countFiles" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_file
+        WHERE owner_id = #{ownerId}
+        AND file_type = 'FILE'
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="parentId == null">
+            AND parent_id IS NULL
+        </if>
+    </select>
+
+</mapper>
